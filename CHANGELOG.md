@@ -4,7 +4,11 @@ All notable changes to a3d are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.9.4] - 2026-10-05
+
+A lighting fix on the binned path, and a tutorial. A skinned model renders
+exactly as it did on 0.9.3; a model whose parts are placed by node transforms
+is lit as the unbinned path always lit it.
 
 ### Fixed
 - **A container whose parts are placed by node transforms was lit wrongly by
@@ -48,6 +52,12 @@ All notable changes to a3d are recorded here. The format follows
   not divide the screen, and the example has been flashed and run on the
   Waveshare ESP32-P4-Nano with the 10.1" panel it is written for, where the
   full scene runs at 14 fps.
+
+### Changed
+- `idf_component.yml` also excludes `examples/ESP-IDF/Tutorial_01/docs/**`,
+  the tutorial's 1.1 MB of README pictures, which its README already serves
+  from `raw.githubusercontent.com`. The tutorial builds without them.
+- The README's install examples and `a3d_export.py --project` pin `v0.9.4`.
 
 ## [0.9.3] - 2026-09-14
 

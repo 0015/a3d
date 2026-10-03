@@ -116,14 +116,14 @@ character or object, animated, filling part of a small screen.
 ### ESP-IDF (component registry)
 
 ```bash
-idf.py add-dependency "0015/a3d^0.9.3"
+idf.py add-dependency "0015/a3d^0.9.4"
 ```
 
 which is the same as writing it into `main/idf_component.yml` yourself:
 
 ```yaml
 dependencies:
-  0015/a3d: "^0.9.3"
+  0015/a3d: "^0.9.4"
 ```
 
 Then name it in your component's `REQUIRES` - the namespace is part of the
@@ -145,7 +145,7 @@ To get the whole tree, or a commit that is not a release:
 dependencies:
   a3d:
     git: "https://github.com/0015/a3d.git"
-    version: "v0.9.3"
+    version: "v0.9.4"
 ```
 
 Pin a tag rather than a branch once you care about reproducible builds.

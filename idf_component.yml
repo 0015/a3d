@@ -1,4 +1,4 @@
-version: "0.9.3"
+version: "0.9.4"
 description: >-
   A self-contained 3D renderer for embedded targets: a binary asset container,
   skeletal animation, tile binning, a software rasterizer and a 2D canvas.
@@ -43,3 +43,7 @@ files:
     # in an ESP-IDF build reaches them - Arduino gets this tree through the
     # Library Manager and PlatformIO, both of which package it separately.
     - "examples/Arduino/**"
+
+    # Tutorial_01's README pictures, 1.1 MB, served from raw like the two
+    # above. The tutorial builds without them.
+    - "examples/ESP-IDF/Tutorial_01/docs/**"
