@@ -15,6 +15,8 @@
  *   - ESP32-S3 : COMPILES for the target. Never run on an S3, so nothing here
  *                is known about its performance and nothing is claimed. Treat
  *                the defaults below as untested starting points.
+ *   - ESP32-S31: detected since 0.10.0. Built with ESP-IDF 6.1.1; no
+ *                measurements are published for it.
  *   - Host CPU : development and unit tests. Repeatedly shown NOT to predict
  *                the P4 - see the measurement archive.
  */
@@ -64,6 +66,19 @@
 
     #define A3D_BOARD_ESP32P4         1
     #define A3D_BOARD_NAME            "ESP32-P4"
+    #define A3D_CONFIG_MAX_WORKERS    2      ///< dual RISC-V core
+    #define A3D_CONFIG_HAS_FPU        1
+
+#elif defined(CONFIG_IDF_TARGET_ESP32S31) || defined(ESP32S31)
+
+    // Dual-core RISC-V with a single-precision FPU (SOC_CPU_HAS_FPU and
+    // SOC_CPU_CORES_NUM 2 in ESP-IDF 6.1's soc_caps.h). Before this entry an
+    // S31 build fell through to "unknown": one worker, so FreeRtosExecutor(2)
+    // logged a cap and drew on one core, and a two-worker Viewer refused to
+    // start because A3D_VIEWER_MAX_SLOTS was 1. ESP-IDF 6.1 is the first
+    // release with the target, so nothing older can build this branch.
+    #define A3D_BOARD_ESP32S31        1
+    #define A3D_BOARD_NAME            "ESP32-S31"
     #define A3D_CONFIG_MAX_WORKERS    2      ///< dual RISC-V core
     #define A3D_CONFIG_HAS_FPU        1
 

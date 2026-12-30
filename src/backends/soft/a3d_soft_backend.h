@@ -372,6 +372,28 @@ class SoftBackend : public IRenderBackend
             { _opacity = (o < 0.0f) ? 0.0f : ((o > 1.0f) ? 1.0f : o); }
         float opacity() const { return _opacity; }
 
+        /**
+         * Cutout by colour key: a texel exactly equal to `key` is not drawn -
+         * neither colour nor depth is written, so whatever is behind it shows.
+         *
+         * This is the alpha test a3d otherwise lacks, for the shapes an artist
+         * draws as cut-outs: eyelashes and eye highlights laid over a face,
+         * fringes of hair, lace. The texture has to be authored for it - every
+         * texel that should vanish set to the key, and no texel that should
+         * stay equal to it - which is a conversion-time job, not a run-time
+         * one.
+         *
+         * Compared against the RAW texel, before lighting, so a lit surface
+         * can never key itself out by accident. Nearest sampling only: a
+         * bilinear sample is a blend of four texels and is never exactly the
+         * key, so with setTextureFilter(true) the cut-outs come back as solid.
+         *
+         * Off by default, and selected per draw like opacity is, so a scene
+         * that does not ask for it runs exactly the pixel loop it always did.
+         */
+        void setTextureKey(bool on, uint16_t key = 0xF81Fu) { _keyOn = on; _key = key; }
+        bool textureKey() const { return _keyOn; }
+
         void currentMVP(float out[16]) const override
             {
             // The binner projects with whatever this returns, so it has to be
@@ -958,11 +980,22 @@ class SoftBackend : public IRenderBackend
         inline void _rast(const SV& a, const SV& b, const SV& c,
                           float flatCol, const Texture* tex, float uvA)
             {
-            if (_opacity < 1.0f) _rasterize<GOURAUD, TEXTURED, true,  NOZ>(a, b, c, flatCol, tex, uvA);
-            else                 _rasterize<GOURAUD, TEXTURED, false, NOZ>(a, b, c, flatCol, tex, uvA);
+            // The keyed variants exist only for textured draws: a key is a
+            // texel value, and an untextured triangle has none.
+            if constexpr (TEXTURED)
+                {
+                if (_keyOn)
+                    {
+                    if (_opacity < 1.0f) _rasterize<GOURAUD, TEXTURED, true,  NOZ, true>(a, b, c, flatCol, tex, uvA);
+                    else                 _rasterize<GOURAUD, TEXTURED, false, NOZ, true>(a, b, c, flatCol, tex, uvA);
+                    return;
+                    }
+                }
+            if (_opacity < 1.0f) _rasterize<GOURAUD, TEXTURED, true,  NOZ, false>(a, b, c, flatCol, tex, uvA);
+            else                 _rasterize<GOURAUD, TEXTURED, false, NOZ, false>(a, b, c, flatCol, tex, uvA);
             }
 
-        template <bool GOURAUD, bool TEXTURED, bool BLEND, bool NOZ>
+        template <bool GOURAUD, bool TEXTURED, bool BLEND, bool NOZ, bool KEYED>
         A3D_HOT void _rasterize(const SV& v0, const SV& v1, const SV& v2,
                         float flatCol, const Texture* tex, float uvArea = 0.0f)
             {
@@ -1144,6 +1177,7 @@ class SoftBackend : public IRenderBackend
             // pixel against 0.062 for the paths that were already integer.
             const uint16_t baseRGB = _pack(_r, _g, _b);
             const int blendA = BLEND ? (int)(_opacity * 256.0f) : 256;
+            const uint16_t keyC = _key;
             constexpr bool noZ = NOZ;
 
             A3D_PROBE_STOP(2);
@@ -1249,16 +1283,23 @@ class SoftBackend : public IRenderBackend
                                 if (NOZ || (zi > *zp))
                                     {
                                     uint16_t c;
+                                    bool keep = true;
                                     if (TEXTURED)
                                         {
                                         c = _bilinear ? _sampleBilinearFx(mip, ufx, vfx)
                                                       : _sampleNearestFx(mip, ufx, vfx);
+                                        // Against the raw texel, before the
+                                        // shade can move it off the key.
+                                        if (KEYED) keep = (c != keyC);
                                         if (GOURAUD) c = _modulate(c, lifx >> 8);
                                         }
                                     else if (GOURAUD) c = _modulate(baseRGB, lifx >> 8);
                                     else              c = flatRGB;
-                                    *row = BLEND ? _blendPix(*row, c, blendA) : c;
-                                    if (!noZ) *zp = zi;
+                                    if (!KEYED || keep)
+                                        {
+                                        *row = BLEND ? _blendPix(*row, c, blendA) : c;
+                                        if (!noZ) *zp = zi;
+                                        }
                                     }
                                 row++;
                                 if (!noZ) zp++;
@@ -1546,6 +1587,8 @@ class SoftBackend : public IRenderBackend
         int   _specExp = 0;
         float _zScale = 65535.0f;
         bool  _bilinear = false;
+        bool  _keyOn = false;           ///< setTextureKey()
+        uint16_t _key = 0xF81Fu;
         int   _mipBias = 0;
         float _opacity = 1.0f;
         float _near = 1e-4f;

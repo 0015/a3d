@@ -4,6 +4,34 @@ All notable changes to a3d are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-29
+
+Cut-out textures, and a new part. Both are additions: nothing a 0.9.4 program
+calls changed.
+
+### Added
+- **`setTextureKey(on, key)`, cut-outs by colour key**, on `SoftBackend` and
+  `a3d::Viewer`. A texel exactly equal to `key` (default `0xF81F`, magenta) is
+  not drawn: neither colour nor depth is written, so whatever is behind it
+  shows. It is for shapes drawn as cut-outs, such as eyelashes, fringes of hair
+  and lace.
+  - The texture has to be authored for it: every texel that should vanish set
+    to the key, and no other texel equal to it.
+  - The comparison is against the raw texel, before lighting, so shading cannot
+    key a surface out by accident.
+  - Nearest sampling only. With `setTextureFilter(true)` a sample is a blend of
+    four texels, and the cut-outs come back solid.
+  - Off by default. The keyed pixel loop is a separate template instance, so a
+    draw that does not ask for it has no per-pixel test added.
+
+- **ESP32-S31 in `a3d_board.h`**: two workers and an FPU. Before this an S31
+  build fell through to "unknown", which capped every executor at one worker,
+  and a two-worker `Viewer` refused to start because `A3D_VIEWER_MAX_SLOTS` was
+  1. ESP-IDF 6.1 is the first release with the target.
+
+### Changed
+- The README's install examples and `a3d_export.py --project` pin `v0.10.0`.
+
 ## [0.9.4] - 2026-10-05
 
 A lighting fix on the binned path, and a tutorial. A skinned model renders

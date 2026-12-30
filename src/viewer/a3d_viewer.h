@@ -748,6 +748,10 @@ class Viewer
             { for (int i = 0; i < _nbSlots; i++) _slots[i].renderer.setMipBias(levels); }
         void setOpacity(float o)
             { for (int i = 0; i < _nbSlots; i++) _slots[i].renderer.setOpacity(o); }
+        /** Cut-outs: texels equal to `key` are not drawn. See
+            SoftBackend::setTextureKey() for what the texture must look like. */
+        void setTextureKey(bool on, uint16_t key = 0xF81Fu)
+            { for (int i = 0; i < _nbSlots; i++) _slots[i].renderer.setTextureKey(on, key); }
         void setNearPlane(float n)
             { for (int i = 0; i < _nbSlots; i++) _slots[i].renderer.setNearPlane(n); }
 

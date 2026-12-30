@@ -96,6 +96,7 @@ has actually been done:
 | | Status |
 |---|---|
 | ESP32-P4 / S3 / C6 | built, run and **measured** on hardware |
+| ESP32-S31 | detected since 0.10.0 (two workers, FPU) and **built** with ESP-IDF 6.1.1. No measurements published |
 | Host (macOS, Linux) | full test suite on every change |
 | Every other MCU | **never tried.** It should compile; nobody has confirmed it |
 
@@ -116,14 +117,14 @@ character or object, animated, filling part of a small screen.
 ### ESP-IDF (component registry)
 
 ```bash
-idf.py add-dependency "0015/a3d^0.9.4"
+idf.py add-dependency "0015/a3d^0.10.0"
 ```
 
 which is the same as writing it into `main/idf_component.yml` yourself:
 
 ```yaml
 dependencies:
-  0015/a3d: "^0.9.4"
+  0015/a3d: "^0.10.0"
 ```
 
 Then name it in your component's `REQUIRES` - the namespace is part of the
@@ -145,7 +146,7 @@ To get the whole tree, or a commit that is not a release:
 dependencies:
   a3d:
     git: "https://github.com/0015/a3d.git"
-    version: "v0.9.4"
+    version: "v0.10.0"
 ```
 
 Pin a tag rather than a branch once you care about reproducible builds.
@@ -905,6 +906,7 @@ This section exists because "supported" usually means "it compiled once".
 | ESP32-P4 | built, run and measured on hardware |
 | ESP32-S3 | built, run and measured on hardware, two boards |
 | ESP32-C6 | built, run and measured on hardware |
+| ESP32-S31 | **built** with ESP-IDF 6.1.1. `a3d_board.h` detects it (two workers, FPU) since 0.10.0. No measurements published |
 | ESP32, S2, C3, H2 | **compile-only.** No claim about them is supported |
 | Host (macOS / Linux) | full test suite, every release |
 | Any non-Espressif MCU | **never tried.** The core has no vendor dependency, so it should port; that is a prediction, not a result |
